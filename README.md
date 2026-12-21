@@ -1,6 +1,6 @@
 # Bioinformática — Prácticas de Laboratorio
 
-Repositorio con prácticas y notebooks de laboratorio de **Bioinformática** en Python (Google Colab / Jupyter Notebook), abarcando análisis estructural de proteínas a partir de archivos PDB y simulación de dinámica molecular en 2D.
+Repositorio con prácticas y notebooks de laboratorio de **Bioinformática** en Python y GROMACS (Google Colab / Jupyter Notebook), abarcando análisis estructural de proteínas en formato PDB, simulación de dinámica molecular 2D y simulaciones completas de dinámica molecular con GROMACS.
 
 ## Índice de Prácticas
 
@@ -8,6 +8,7 @@ Repositorio con prácticas y notebooks de laboratorio de **Bioinformática** en 
 | :-: | :--- | :--- | :--- |
 | 1 | Análisis Estructural de `1B8Q` | [`Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb`](./Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb) | Lectura de archivos PDB, centroide geométrico y centro de masa (COM) con y sin hidrógenos |
 | 2 | Simulación 2D de Dinámica Molecular (Lab 4) | [`Laboratorio_4_ERV_6AV1.ipynb`](./Laboratorio_4_ERV_6AV1.ipynb) | Dinámica molecular 2D de $\text{H}_2\text{O}$, $\text{CO}$ y $\text{O}_2$, Ley de Hooke, Coulomb y animación con OpenCV |
+| 3 | Simulación de Dinámica Molecular con GROMACS (Lab 5) | [`Lab_Session_5_Molecular_Dynamics_Simulations.ipynb`](./Lab_Session_5_Molecular_Dynamics_Simulations.ipynb) | Pipeline completo en GROMACS (solvatación, iones, EM, NVT, NPT, MD 0.25 ns) y análisis RMSD, Rg, SASA y RMSF |
 
 ---
 
@@ -63,14 +64,44 @@ Simula en tiempo real el movimiento de tres moléculas en un lienzo bidimensiona
 
 ---
 
+## 3. Simulación de Dinámica Molecular con GROMACS — Laboratorio 5
+
+Notebook: [`Lab_Session_5_Molecular_Dynamics_Simulations.ipynb`](./Lab_Session_5_Molecular_Dynamics_Simulations.ipynb)
+
+### Descripción
+Implementa un flujo completo de **Dinámica Molecular (MD)** de una proteína en agua utilizando **GROMACS** y **Grace** en Google Colab, basado en el tutorial oficial de lisozima de [MDTutorials](http://www.mdtutorials.com/gmx/lysozyme/) (notebook base del Dr. Jorge Luis Rosas Trigueros, adaptado a una simulación de **0.25 ns**).
+
+### Flujo de trabajo (Pipeline GROMACS)
+1. **Instalación del entorno:** instala `gromacs` y `grace` mediante `apt-get` en Linux/Colab.
+2. **Topología (`gmx pdb2gmx`):** genera la topología de la proteína con el campo de fuerza **CHARMM27** y modelo de agua **SPC** (`-ignh`).
+3. **Caja, solvatación e iones (`editconf`, `solvate`, `genion`):** define una caja triclínica (`-d 0.5 -princ`), solvata con agua (`spc216.gro`) y neutraliza la carga neta con iones `NA`/`CL`.
+4. **Minimización de energía — EM (`minim.mdp`):** relaja choques estéricos y grafica la energía potencial (`potential.svg`).
+5. **Equilibración NVT (`nvt.mdp`):** estabiliza la temperatura a volumen constante (`5,000` pasos) y grafica `temperature.svg`.
+6. **Equilibración NPT (`npt.mdp`):** estabiliza presión y densidad (`5,000` pasos) y grafica `pressure.svg` y `density.svg`.
+7. **Producción MD (`md.mdp`):** corre una simulación de **0.25 ns** (`125,000` pasos de `2 fs`, guardando trayectoria cada `10 ps`).
+8. **Post-procesamiento (`gmx trjconv`):** corrige condiciones periódicas de contorno (`-center -pbc whole` y `-pbc mol -ur compact`) para visualización 3D en [Mol* Viewer](https://molstar.org/viewer/).
+9. **Análisis estructural:** genera gráficas SVG con `grace` para:
+   - **RMSD** (`gmx rms`): estabilidad estructural respecto a la conformación inicial.
+   - **Radio de giro** (`gmx gyrate`): compacidad global de la proteína.
+   - **SASA** (`gmx sasa`): área superficial accesible al solvente.
+   - **RMSF** (`gmx rmsf`): flexibilidad por residuo/átomo.
+
+> **Nota de ejecución:** Asegúrate de descargar en la celda de entrada el archivo `.pdb` que coincida con el nombre usado en `gmx pdb2gmx` (por ejemplo, `!wget https://files.rcsb.org/download/1B03.pdb` o actualizar el argumento `-f` al archivo PDB elegido).
+
+---
+
 ## Requisitos y Ejecución
 
 ### Requisitos generales
 - Python 3.8+
-- Jupyter Notebook o Google Colab
-- Dependencias:
+- Jupyter Notebook o **Google Colab** (recomendado, especialmente para el Laboratorio 5 que utiliza `apt-get` para instalar `gromacs` y `grace`)
+- Dependencias de Python (Labs 1 y 4):
   ```bash
   pip install numpy periodictable opencv-python pillow ipython jupyter
+  ```
+- Herramientas del sistema (Lab 5 en Linux/Colab):
+  ```bash
+  sudo apt-get install gromacs grace
   ```
 
 ### Ejecución en Google Colab (recomendado)
