@@ -9,6 +9,7 @@ Repositorio con prácticas y notebooks de laboratorio de **Bioinformática** en 
 | 1 | Análisis Estructural de `1B8Q` | [`Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb`](./Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb) | Lectura de archivos PDB, centroide geométrico y centro de masa (COM) con y sin hidrógenos |
 | 2 | Simulación 2D de Dinámica Molecular (Lab 4) | [`Laboratorio_4_ERV_6AV1.ipynb`](./Laboratorio_4_ERV_6AV1.ipynb) | Dinámica molecular 2D de $\text{H}_2\text{O}$, $\text{CO}$ y $\text{O}_2$, Ley de Hooke, Coulomb y animación con OpenCV |
 | 3 | Simulación de Dinámica Molecular con GROMACS (Lab 5) | [`Lab_Session_5_Molecular_Dynamics_Simulations.ipynb`](./Lab_Session_5_Molecular_Dynamics_Simulations.ipynb) | Pipeline completo en GROMACS (solvatación, iones, EM, NVT, NPT, MD 0.25 ns) y análisis RMSD, Rg, SASA y RMSF |
+| 4 | Generación de Secuencias Proteicas Aleatorias y Biopython (Lab 6) | [`LAboratorio_6_Bio_ERV.ipynb`](./LAboratorio_6_Bio_ERV.ipynb) | Generación aleatoria de secuencias de aminoácidos (200 aa) y configuración de `Biopython` (`NCBIWWW` / `NCBIXML`) para BLAST |
 
 ---
 
@@ -90,14 +91,29 @@ Implementa un flujo completo de **Dinámica Molecular (MD)** de una proteína en
 
 ---
 
+## 4. Generación de Secuencias Proteicas Aleatorias y Biopython — Laboratorio 6
+
+Notebook: [`LAboratorio_6_Bio_ERV.ipynb`](./LAboratorio_6_Bio_ERV.ipynb)
+
+### Descripción
+Configura el entorno con **Biopython** (`Bio.Blast.NCBIWWW` y `Bio.Blast.NCBIXML`) y define la función `run_random_protein_blast(sequence_length=200)`, que genera una secuencia proteica aleatoria de 200 residuos a partir del alfabeto estándar de los 20 aminoácidos (`ACDEFGHIKLMNPQRSTVWY`) como entrada base para búsquedas de alineamiento con **BLAST (`blastp`)**.
+
+### Componentes principales
+* **Instalación e importaciones:** instala `biopython` e importa `random`, `NCBIWWW` y `NCBIXML`.
+* **Generación de secuencia (`run_random_protein_blast`):** construye e imprime una secuencia aleatoria de longitud configurable (por defecto `200` aminoácidos).
+
+> **Nota de ejecución:** En un entorno nuevo, ejecuta primero la celda `!pip install biopython` antes de la celda de importaciones (`from Bio.Blast import ...`). La función actual genera e imprime la secuencia aleatoria; la consulta remota a NCBI (`NCBIWWW.qblast`) queda lista para integrarse.
+
+---
+
 ## Requisitos y Ejecución
 
 ### Requisitos generales
 - Python 3.8+
 - Jupyter Notebook o **Google Colab** (recomendado, especialmente para el Laboratorio 5 que utiliza `apt-get` para instalar `gromacs` y `grace`)
-- Dependencias de Python (Labs 1 y 4):
+- Dependencias de Python (Labs 1, 4 y 6):
   ```bash
-  pip install numpy periodictable opencv-python pillow ipython jupyter
+  pip install numpy periodictable opencv-python pillow ipython jupyter biopython
   ```
 - Herramientas del sistema (Lab 5 en Linux/Colab):
   ```bash
@@ -112,7 +128,7 @@ Implementa un flujo completo de **Dinámica Molecular (MD)** de una proteína en
 ```bash
 git clone https://github.com/EnriqueVerde/Bioinformatica.git
 cd Bioinformatica
-pip install numpy periodictable opencv-python pillow ipython jupyter
+pip install numpy periodictable opencv-python pillow ipython jupyter biopython
 jupyter notebook
 ```
 *(Para la práctica 1 en Windows sin `wget`, descarga `1B8Q.pdb` con `curl -O https://files.rcsb.org/download/1B8Q.pdb` en la carpeta del proyecto).*
