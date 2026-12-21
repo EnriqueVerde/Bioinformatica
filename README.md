@@ -10,6 +10,7 @@ Repositorio con prácticas y notebooks de laboratorio de **Bioinformática** en 
 | 2 | Simulación 2D de Dinámica Molecular (Lab 4) | [`Laboratorio_4_ERV_6AV1.ipynb`](./Laboratorio_4_ERV_6AV1.ipynb) | Dinámica molecular 2D de $\text{H}_2\text{O}$, $\text{CO}$ y $\text{O}_2$, Ley de Hooke, Coulomb y animación con OpenCV |
 | 3 | Simulación de Dinámica Molecular con GROMACS (Lab 5) | [`Lab_Session_5_Molecular_Dynamics_Simulations.ipynb`](./Lab_Session_5_Molecular_Dynamics_Simulations.ipynb) | Pipeline completo en GROMACS (solvatación, iones, EM, NVT, NPT, MD 0.25 ns) y análisis RMSD, Rg, SASA y RMSF |
 | 4 | Generación de Secuencias Proteicas Aleatorias y Biopython (Lab 6) | [`LAboratorio_6_Bio_ERV.ipynb`](./LAboratorio_6_Bio_ERV.ipynb) | Generación aleatoria de secuencias de aminoácidos (200 aa) y configuración de `Biopython` (`NCBIWWW` / `NCBIXML`) para BLAST |
+| 5 | Ángulos Diedros ($\phi, \psi$) y Carbonos Alfa con `Bio.PDB` (Lab 8) | [`Laboratorio_8_ERV.ipynb`](./Laboratorio_8_ERV.ipynb) | Parseo de estructuras PDB con Biopython (`PPBuilder`), ángulos torsionales $(\phi, \psi)$ y coordenadas de átomos `CA` |
 
 ---
 
@@ -106,12 +107,31 @@ Configura el entorno con **Biopython** (`Bio.Blast.NCBIWWW` y `Bio.Blast.NCBIXML
 
 ---
 
+## 5. Ángulos Diedros ($\phi, \psi$) y Coordenadas de Carbono Alfa (`CA`) — Laboratorio 8
+
+Notebook: [`Laboratorio_8_ERV.ipynb`](./Laboratorio_8_ERV.ipynb)
+
+### Descripción
+Utiliza el módulo estructural **`Bio.PDB`** de **Biopython** para descargar y analizar la estructura tridimensional de la proteína **ubiquitina (`1UBQ`, 76 residuos: `MET 0` a `GLY 75`)**, extrayendo los ángulos diedros $(\phi, \psi)$ del esqueleto peptídico (base para el diagrama de Ramachandran) y las coordenadas 3D de cada carbono alfa (`CA`).
+
+### Flujo del código
+1. **Instalación e importación:** instala `biopython` e importa `Bio.PDB`.
+2. **Descarga y parseo (`PDBList` y `PDBParser`):** descarga la estructura en formato PDB y la carga con `PDBParser(QUIET=True).get_structure(...)`.
+3. **Extracción geométrica (`PPBuilder`):**
+   * Recorre la jerarquía estructural `model → chain → polypeptide → residue → atom`.
+   * Construye los polipéptidos con `Bio.PDB.PPBuilder().build_peptides(chain)` y obtiene los ángulos torsionales $(\phi, \psi)$ en **radianes** mediante `poly.get_phi_psi_list()`.
+   * Imprime por cada residuo su nombre, índice, par $(\phi, \psi)$ y las coordenadas cartesianas `[X, Y, Z]` (en Å) de su átomo `CA`.
+
+> **Nota de ejecución:** En la celda de descarga (`retrieve_pdb_file`), utiliza un código PDB válido de 4 caracteres como `pdb_code="1UBQ"` (en lugar de `"GPX1"`, que corresponde a un símbolo de gen y devuelve error `403`) para generar el archivo `ub/pdb1ubq.ent` que lee la celda siguiente.
+
+---
+
 ## Requisitos y Ejecución
 
 ### Requisitos generales
 - Python 3.8+
 - Jupyter Notebook o **Google Colab** (recomendado, especialmente para el Laboratorio 5 que utiliza `apt-get` para instalar `gromacs` y `grace`)
-- Dependencias de Python (Labs 1, 4 y 6):
+- Dependencias de Python (Labs 1, 4, 6 y 8):
   ```bash
   pip install numpy periodictable opencv-python pillow ipython jupyter biopython
   ```
