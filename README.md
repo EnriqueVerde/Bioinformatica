@@ -1,71 +1,30 @@
-# Bioinformática — Análisis Estructural de Proteínas PDB (`1B8Q`)
+# Bioinformática — Prácticas de Laboratorio
 
-Práctica de laboratorio de **Bioinformática 2** enfocada en el procesamiento de archivos del **Protein Data Bank (PDB)** en Python para calcular el **centroide geométrico** y el **centro de masa (COM)** de la proteína `1B8Q`.
+Repositorio con prácticas y notebooks de laboratorio de **Bioinformática** en Python (Google Colab / Jupyter Notebook), abarcando análisis estructural de proteínas a partir de archivos PDB y simulación de dinámica molecular en 2D.
 
-## Descripción
+## Índice de Prácticas
 
-Este notebook descarga la estructura tridimensional `1B8Q.pdb` directamente desde el repositorio de [RCSB PDB](https://www.rcsb.org/structure/1B8Q), extrae las coordenadas atómicas (`X`, `Y`, `Z`) y los símbolos de elementos químicos a partir de los registros `ATOM` según el formato de columnas fijas PDB, y realiza cuatro cálculos comparativos:
+| # | Práctica | Notebook | Temas principales |
+| :-: | :--- | :--- | :--- |
+| 1 | Análisis Estructural de `1B8Q` | [`Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb`](./Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb) | Lectura de archivos PDB, centroide geométrico y centro de masa (COM) con y sin hidrógenos |
+| 2 | Simulación 2D de Dinámica Molecular (Lab 4) | [`Laboratorio_4_ERV_6AV1.ipynb`](./Laboratorio_4_ERV_6AV1.ipynb) | Dinámica molecular 2D de $\text{H}_2\text{O}$, $\text{CO}$ y $\text{O}_2$, Ley de Hooke, Coulomb y animación con OpenCV |
 
-1. **Centroide** considerando todos los átomos.
-2. **Centroide** excluyendo átomos de hidrógeno (`H`).
-3. **Centro de masa (COM)** considerando todos los átomos.
-4. **Centro de masa (COM)** excluyendo átomos de hidrógeno (`H`).
+---
 
-## Fundamento Matemático
+## 1. Análisis Estructural de Proteínas PDB (`1B8Q`)
 
-- **Centroide geométrico:** promedio aritmético de las coordenadas cartesianas de los $N$ átomos seleccionados.
+Notebook: [`Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb`](./Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb)
 
-  $$\vec{C} = \frac{1}{N}\sum_{i=1}^{N}\vec{r}_i$$
+### Descripción
+Descarga la estructura tridimensional `1B8Q.pdb` directamente desde [RCSB PDB](https://www.rcsb.org/structure/1B8Q), extrae coordenadas atómicas (`X`, `Y`, `Z`) y símbolos químicos desde los registros `ATOM` del formato PDB de columnas fijas, y calcula:
 
-- **Centro de masa (COM):** promedio ponderado por la masa atómica $m_i$ (en g/mol) de cada elemento (`H`, `C`, `N`, `O`, `S`, `P`).
+1. **Centroide geométrico** (todos los átomos y excluyendo hidrógenos):
+   $$\vec{C} = \frac{1}{N}\sum_{i=1}^{N}\vec{r}_i$$
 
-  $$\vec{R}_{\text{COM}} = \frac{\sum_{i=1}^{N} m_i \vec{r}_i}{\sum_{i=1}^{N} m_i}$$
+2. **Centro de masa — COM** (todos los átomos y excluyendo hidrógenos), ponderado por masa atómica $m_i$ (`H`, `C`, `N`, `O`, `S`, `P`):
+   $$\vec{R}_{\text{COM}} = \frac{\sum_{i=1}^{N} m_i \vec{r}_i}{\sum_{i=1}^{N} m_i}$$
 
-## Contenido del Repositorio
-
-- `Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb`: Notebook principal con la descarga de datos, exploración del formato PDB y cálculo de centroides y centros de masa.
-
-## Requisitos
-
-- Python 3.8+
-- Jupyter Notebook o Google Colab
-- Librerías de Python:
-  - `numpy`
-  - `periodictable`
-- Herramienta `wget` (o descarga manual de `1B8Q.pdb` desde RCSB PDB si se ejecuta localmente en Windows)
-
-Instalación de dependencias:
-
-```bash
-pip install numpy periodictable
-```
-
-## Cómo ejecutarlo
-
-### Opción 1: Google Colab (recomendado)
-1. Sube el archivo `.ipynb` a [Google Colab](https://colab.research.google.com/).
-2. Ejecuta las celdas en orden secuencial (`Entorno de ejecución > Ejecutar todas`).
-
-### Opción 2: Entorno local
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com/EnriqueVerde/Bioinformatica.git
-   cd Bioinformatica
-   ```
-2. Instala las dependencias:
-   ```bash
-   pip install numpy periodictable jupyter
-   ```
-3. Descarga el archivo `1B8Q.pdb` en la misma carpeta (si no cuentas con `wget`):
-   ```bash
-   curl -O https://files.rcsb.org/download/1B8Q.pdb
-   ```
-4. Abre el notebook:
-   ```bash
-   jupyter notebook Bioinformatica2_Laboratorio_sesion__EnriqueRamirezVerde.ipynb
-   ```
-
-## Resultados Obtenidos (`1B8Q.pdb`)
+### Resultados obtenidos (`1B8Q.pdb`)
 
 | Métrica | Átomos considerados | X (Å) | Y (Å) | Z (Å) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -74,8 +33,61 @@ pip install numpy periodictable
 | Centro de Masa (todos los átomos) | 31,035 | 0.0337 | 0.0030 | 0.0248 |
 | Centro de Masa (sin hidrógenos) | 15,090 | 0.0343 | 0.0014 | 0.0276 |
 
-> **Nota:** El archivo `1B8Q.pdb` contiene múltiples modelos estructurales, por lo que los `31,035` registros `ATOM` (`15,090` átomos pesados y `15,945` hidrógenos) corresponden al conjunto completo de registros `ATOM` del archivo.
+> **Nota:** `1B8Q.pdb` contiene múltiples modelos estructurales, por lo que los `31,035` registros `ATOM` (`15,090` átomos pesados y `15,945` hidrógenos) corresponden al total de registros `ATOM` del archivo.
+
+---
+
+## 2. Simulación 2D de Dinámica Molecular — Laboratorio 4 (`6AV1`)
+
+Notebook: [`Laboratorio_4_ERV_6AV1.ipynb`](./Laboratorio_4_ERV_6AV1.ipynb)
+
+### Descripción
+Simula en tiempo real el movimiento de tres moléculas en un lienzo bidimensional de `800 × 600` píxeles durante `5,000` iteraciones ($\Delta t = 0.05$), renderizando cada fotograma con OpenCV y Pillow dentro del notebook.
+
+### Moléculas simuladas
+
+| Molécula | Átomos | Masa | Carga parcial | Longitud de enlace de equilibrio |
+| :--- | :---: | :---: | :---: | :---: |
+| Agua ($\text{H}_2\text{O}$) | O / H | 16.0 / 1.0 | −0.834 / +0.417 | 95.84 px (O–H) |
+| Monóxido de carbono ($\text{CO}$) | C / O | 12.0 / 16.0 | +0.05 / −0.05 | 112.8 px (C–O) |
+| Oxígeno molecular ($\text{O}_2$) | O / O | 16.0 / 16.0 | 0.0 / 0.0 | 121.0 px (O–O) |
+
+### Modelo físico implementado
+* **Integración del movimiento (MRUA / 2.ª Ley de Newton):**
+  $$\vec{a} = \frac{\vec{F}}{m}, \qquad \vec{v}_{t+\Delta t} = \vec{v}_t + \vec{a}\,\Delta t, \qquad \vec{r}_{t+\Delta t} = \vec{r}_t + \vec{v}\,\Delta t + \frac{1}{2}\vec{a}\,(\Delta t)^2$$
+* **Fuerza intramolecular (Ley de Hooke):**
+  $$\vec{F}_s = -k_{\text{spring}}\,(r - d_{\text{eq}})\,\hat{u}$$
+* **Fuerzas intermoleculares (Coulomb + término de corto alcance $1/r^6$):**
+  $$\vec{F}_c = \left(\frac{k_c\, q_1 q_2}{r^2} - \frac{k_r}{r^6}\right)\hat{u}$$
+* **Condiciones de frontera:** rebote inelástico contra los bordes del lienzo (`v *= -0.8`).
+
+---
+
+## Requisitos y Ejecución
+
+### Requisitos generales
+- Python 3.8+
+- Jupyter Notebook o Google Colab
+- Dependencias:
+  ```bash
+  pip install numpy periodictable opencv-python pillow ipython jupyter
+  ```
+
+### Ejecución en Google Colab (recomendado)
+1. Abre cualquiera de los archivos `.ipynb` en [Google Colab](https://colab.research.google.com/).
+2. Ejecuta las celdas en orden secuencial.
+
+### Ejecución local
+```bash
+git clone https://github.com/EnriqueVerde/Bioinformatica.git
+cd Bioinformatica
+pip install numpy periodictable opencv-python pillow ipython jupyter
+jupyter notebook
+```
+*(Para la práctica 1 en Windows sin `wget`, descarga `1B8Q.pdb` con `curl -O https://files.rcsb.org/download/1B8Q.pdb` en la carpeta del proyecto).*
+
+---
 
 ## Autor
 
-- **Enrique Ramírez Verde** — Laboratorio de Bioinformática 2
+- **Enrique Ramírez Verde** (`6AV1`)
